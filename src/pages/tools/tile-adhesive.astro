@@ -1,0 +1,32 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import AreaCoverageTool, { areaToolAssumptions } from '@/components/tools/AreaCoverageTool';
+import { AREA_COVERAGE_ENGINE_VERSION as V } from '@/engines/materials/areaCoverage';
+---
+<ToolLayout
+  toolId="MT-20"
+  heading={"How much tile adhesive do I need?"}
+  intro={"Turn your tiled area into bags of thinset or adhesive using the coverage the manufacturer gives for your trowel and substrate."}
+  engineVersion={V}
+  formula={[
+    { label: "Planned", expr: "tiled area × (1 + allowance)" },
+    { label: "Bags", expr: "ceil(planned ÷ coverage per bag)" },
+  ]}
+  example={{
+    title: "180 ft², 10% allowance, 50 ft² per bag at $28",
+    steps: [
+      "Planned = 180 × 1.10 = 198 ft².",
+      "Bags = ceil(198 ÷ 50) = ceil(3.96) = 4.",
+      "Purchased coverage 200 ft²; surplus 2 ft².",
+      "Material cost 4 × $28 = $112.",
+    ],
+  }}
+  assumptions={areaToolAssumptions('adhesive')}
+  limitations={[
+    "Coverage varies with trowel notch, substrate and tile size.",
+    "Back-buttering large tiles uses more adhesive.",
+    "No universal coverage defaults.",
+  ]}
+>
+  <AreaCoverageTool kind="adhesive" client:load />
+</ToolLayout>

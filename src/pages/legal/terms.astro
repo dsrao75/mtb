@@ -1,0 +1,18 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { SITE } from '@/config/site';
+---
+<PageLayout title="Terms of use" description="Terms for using MaterialToolbox's free material planning calculators." updated={SITE.legalUpdated} draft crumbs={[{ label: 'Home', href: '/' }, { label: 'Legal' }, { label: 'Terms' }]}>
+  <h2>Estimates, not guarantees</h2>
+  <p>MaterialToolbox provides planning estimates based on the figures you enter. Results are not quotations, installation plans, or safety, structural or building-code certifications. Always confirm quantities, coverage, prices, tax and return policies with the manufacturer, supplier and installer before you buy.</p>
+  <h2>Your responsibility</h2>
+  <p>You are responsible for the accuracy of your measurements and inputs, and for decisions you make using the results. Tools never contact suppliers or place orders on your behalf.</p>
+  <h2>No endorsements</h2>
+  <p>MaterialToolbox does not provide live prices and does not endorse any supplier, retailer or product. Supplier names you enter are your own labels.</p>
+  <h2>No guaranteed savings</h2>
+  <p>Comparisons show differences between the options you enter. We make no promise that using the tools will save money.</p>
+  <h2>Availability and changes</h2>
+  <p>The service is provided free and “as is”. We may change or withdraw tools. Calculation engines are versioned; printed reports show the engine version used.</p>
+  <h2>Limitation of liability</h2>
+  <p>To the extent permitted by law, MaterialToolbox is not liable for losses arising from use of the estimates. Final wording is subject to legal review.</p>
+</PageLayout>

@@ -1,0 +1,16 @@
+---
+/** Original line icons per material category. */
+import type { CategoryId } from '@/config/tools';
+interface Props { category: CategoryId; size?: number }
+const { category, size = 40 } = Astro.props;
+---
+<span class="inline-flex shrink-0 items-center justify-center rounded-[10px] bg-navy-50 text-navy-900" aria-hidden="true">
+  <svg width={size} height={size} viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    {category === 'flooring-tile' && (<><path d="M11 11h18v18H11z" /><path d="M20 11v18M11 20h18" /><path d="M11 29h18" stroke="#0D9488" /></>)}
+    {category === 'paint-interiors' && (<><rect x="11" y="10" width="16" height="7" rx="1.5" /><path d="M27 13.5h2.5v5H19.5v4" /><path d="M18 22.5h3v8h-3z" stroke="#0D9488" /></>)}
+    {category === 'construction' && (<><path d="M10 29h20" /><path d="M12 29V19l8-6 8 6v10" /><path d="M17 29v-6h6v6" stroke="#0D9488" /></>)}
+    {category === 'landscaping' && (<><path d="M10 29h20" /><path d="M20 29v-9" /><path d="M20 20c-5 0-7-4-7-8 4 0 7 3 7 8zM20 22c4 0 6-3 6-6-3 0-6 2-6 6z" stroke="#0D9488" /></>)}
+    {category === 'wood-decking' && (<><path d="M10 13h20M10 18.5h20M10 24h20M10 29.5h20" /><path d="M14 13v16.5M26 13v16.5" stroke="#0D9488" /></>)}
+    {category === 'purchasing-cost' && (<><path d="M12 13h16v14H12z" /><path d="M12 17.5h16" /><path d="m16.5 22 2.5 2.5 5-5" stroke="#0D9488" stroke-width="2" /></>)}
+  </svg>
+</span>

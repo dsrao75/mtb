@@ -1,0 +1,33 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import TrimCalculator, { ASSUMPTIONS } from '@/components/tools/TrimCalculator';
+import { LINEAR_ENGINE_VERSION as V } from '@/engines/materials/linear';
+---
+<ToolLayout
+  toolId="MT-16"
+  heading={"How much baseboard or trim do I need?"}
+  intro={"Add up your wall runs, subtract doors and other gaps, add an allowance and get whole pieces of trim for your stock length."}
+  engineVersion={V}
+  formula={[
+    { label: "Net length", expr: "sum of runs − door widths and gaps" },
+    { label: "Planned", expr: "net × (1 + allowance)" },
+    { label: "Pieces", expr: "ceil(planned ÷ stock length)" },
+  ]}
+  example={{
+    title: "50 ft perimeter, one 3 ft door, 10% allowance, 8 ft pieces at $12",
+    steps: [
+      "Net = 50 − 3 = 47 ft.",
+      "Planned = 47 × 1.10 = 51.7 ft.",
+      "Pieces = ceil(51.7 ÷ 8) = 7, covering 56 ft; surplus 4.3 ft.",
+      "Material cost 7 × $12 = $84.",
+    ],
+  }}
+  assumptions={ASSUMPTIONS}
+  limitations={[
+    "Length-only lower-bound estimate.",
+    "Joints, corners, mitres and individual run lengths may need extra pieces.",
+    "No cut list or profile matching.",
+  ]}
+>
+  <TrimCalculator client:load />
+</ToolLayout>

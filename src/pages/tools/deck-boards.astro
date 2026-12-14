@@ -1,0 +1,34 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import DeckCalculator, { ASSUMPTIONS } from '@/components/tools/DeckCalculator';
+import { DECK_ENGINE_VERSION as V } from '@/engines/materials/deck';
+---
+<ToolLayout
+  toolId="MT-18"
+  heading={"How many deck boards do I need?"}
+  intro={"Work out the rows of boards across a rectangular deck and the boards to buy for your board width, gap and length."}
+  engineVersion={V}
+  formula={[
+    { label: "Rows", expr: "ceil((width across + gap) ÷ (board width + gap))" },
+    { label: "Boards per row", expr: "1 if boards ≥ deck length, else ceil(length ÷ board length)" },
+    { label: "Linear requirement", expr: "rows × deck length" },
+    { label: "Boards", expr: "ceil(rows × boards per row × (1 + allowance))" },
+  ]}
+  example={{
+    title: "10 ft (120 in) across, 5.5 in boards, 0.25 in gap, 12 ft deck with 12 ft boards, 10% at $25",
+    steps: [
+      "Rows = ceil((120 + 0.25) ÷ (5.5 + 0.25)) = ceil(20.91) = 21.",
+      "Boards are as long as the deck: 1 per row, so 21 boards.",
+      "With 10% allowance: ceil(21 × 1.10) = ceil(23.1) = 24 boards.",
+      "Material cost 24 × $25 = $600.",
+    ],
+  }}
+  assumptions={ASSUMPTIONS}
+  limitations={[
+    "Rectangular decks only; no offcut reuse.",
+    "No framing, joist, fastener or stair guidance.",
+    "No structural advice.",
+  ]}
+>
+  <DeckCalculator client:load />
+</ToolLayout>

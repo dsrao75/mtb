@@ -1,0 +1,34 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import VolumeTool, { volumeToolAssumptions } from '@/components/tools/VolumeTool';
+import { VOLUME_ENGINE_VERSION as V } from '@/engines/materials/volume';
+---
+<ToolLayout
+  toolId="MT-12"
+  heading={"How much concrete do I need?"}
+  intro={"Work out the volume of a slab from its length, width and thickness, then the bags of premix or the ready-mix order to buy."}
+  engineVersion={V}
+  formula={[
+    { label: "Volume", expr: "length × width × thickness" },
+    { label: "Planned", expr: "volume × (1 + allowance)" },
+    { label: "Bags", expr: "ceil(planned ÷ bag yield)" },
+    { label: "Ready mix", expr: "planned, rounded up only to your order increment" },
+  ]}
+  example={{
+    title: "10 × 10 ft slab, 4 in thick, 10% allowance, 0.6 ft³ bags at $6.50",
+    steps: [
+      "Volume = 10 × 10 × 4/12 = 33.3333 ft³ (1.2346 yd³).",
+      "Planned = 33.3333 × 1.10 = 36.6667 ft³.",
+      "Bags = ceil(36.6667 ÷ 0.6) = ceil(61.11) = 62.",
+      "Material cost 62 × $6.50 = $403.",
+    ],
+  }}
+  assumptions={volumeToolAssumptions('concrete')}
+  limitations={[
+    "No mix design, strength, reinforcement or sub-base advice.",
+    "No structural or code guidance.",
+    "Confirm bag yield and ready-mix minimums with the supplier.",
+  ]}
+>
+  <VolumeTool kind="concrete" client:load />
+</ToolLayout>

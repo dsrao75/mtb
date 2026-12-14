@@ -1,0 +1,21 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { SITE } from '@/config/site';
+---
+<PageLayout title="Privacy policy" description="How MaterialToolbox handles your data: calculations run in your browser and nothing you type is sent to a server." updated={SITE.legalUpdated} draft crumbs={[{ label: 'Home', href: '/' }, { label: 'Legal' }, { label: 'Privacy' }]}>
+  <h2>The short version</h2>
+  <p>MaterialToolbox calculators run entirely in your web browser. The measurements, prices and project names you type are not sent to us or to anyone else. There is no account, and no advertising or third-party tracking scripts.</p>
+  <h2>What stays on your device</h2>
+  <ul>
+    <li><strong>Preferences</strong> — your unit system, currency label and whether you turned on local saving — are kept in your browser’s local storage.</li>
+    <li><strong>Saved projects</strong> are stored only if you turn on local saving, in your browser’s IndexedDB on this device. They are not encrypted and can be lost if you clear browser data. Avoid saving on shared computers.</li>
+    <li>You can delete all saved projects and preferences at any time from <a href="/projects/">My projects</a>.</li>
+  </ul>
+  <h2>What we receive</h2>
+  <p>Like any website, our hosting and content-delivery provider processes standard request information (such as IP address, browser type and the page requested) to deliver pages and protect the service. This never includes your calculator inputs.</p>
+  <p>If we add privacy-respecting usage analytics in future, events will contain only tool identifiers and error codes — never values, inputs or project names — and this policy will be updated first.</p>
+  <h2>Files you export</h2>
+  <p>CSV, PDF and project files you export are created in your browser and saved wherever you choose. Imported project files are read as data only and validated before use.</p>
+  <h2>Contact</h2>
+  <p>Questions about privacy: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+</PageLayout>

@@ -1,0 +1,11 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { SITE } from '@/config/site';
+---
+<PageLayout title="Contact" description="Contact MaterialToolbox with feedback, corrections or accessibility issues." crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}>
+  <p>We read every message. Tell us about a calculation that looks wrong, a tool you’d like, or anything that got in your way.</p>
+  <p class="text-lg"><a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
+  <h2>Reporting a calculation issue</h2>
+  <p>Please include the tool name, the values you entered and the result you expected. The engine version printed on reports helps us reproduce it. Don’t include anything you consider confidential.</p>
+  <p>There is no contact form: this site has no server that stores messages.</p>
+</PageLayout>

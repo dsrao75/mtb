@@ -1,0 +1,35 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import PackageComparison, { ASSUMPTIONS } from '@/components/tools/PackageComparison';
+import { PACKAGE_COMPARISON_ENGINE_VERSION } from '@/engines/pricing/packageComparison';
+---
+<ToolLayout
+  toolId="MT-02"
+  heading={"Compare packages"}
+  intro={"Different box sizes, different prices, different delivery terms. Compare up to ten options by what you would actually pay for the same requirement — not by sticker price."}
+  engineVersion={PACKAGE_COMPARISON_ENGINE_VERSION}
+  formula={[
+    { label: "Planned requirement", expr: "R = N × (1 + allowance)" },
+    { label: "Packages per option", expr: "Q = max(minimum, ceil(R ÷ coverage))" },
+    { label: "Total per option", expr: "Q × price + delivery + fees + tax" },
+    { label: "Cost per unit", expr: "total ÷ N" },
+  ]}
+  example={{
+    title: "302.5 ft² planned; A: 20 ft² at $48, B: 23 ft² at $52 + $75 delivery, C: 30 ft² at $69",
+    steps: [
+      "A needs ceil(302.5 ÷ 20) = 16 boxes → $768, surplus 17.5 ft².",
+      "B needs ceil(302.5 ÷ 23) = 14 boxes → $728 + $75 = $803, surplus 19.5 ft².",
+      "C needs ceil(302.5 ÷ 30) = 11 boxes → $759, surplus 27.5 ft².",
+      "Lowest total: C. Least surplus: A. Fewest packages: C.",
+    ],
+  }}
+  assumptions={ASSUMPTIONS}
+  limitations={[
+    "Never mixes package sizes into one order (no mixed-package optimization).",
+    "Rankings ignore quality, brand, lead time and return terms.",
+    "Options you have not confirmed as comparable, or with unknown costs, are not ranked on total.",
+    "Supplier prices are entered by you; no live catalog is used.",
+  ]}
+>
+  <PackageComparison client:load />
+</ToolLayout>

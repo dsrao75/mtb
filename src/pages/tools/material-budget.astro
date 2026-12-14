@@ -1,0 +1,38 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import BudgetSimulator, { ASSUMPTIONS } from '@/components/tools/BudgetSimulator';
+import { BUDGET_ENGINE_VERSION } from '@/engines/pricing/budget';
+---
+<ToolLayout
+  toolId="MT-07"
+  heading={"Explore budget scenarios"}
+  intro={"Try up to five what-ifs — a different product, price or delivery option — and see each total against your budget side by side."}
+  engineVersion={BUDGET_ENGINE_VERSION}
+  formula={[
+    { label: "Packages", expr: "ceil(N × (1 + allowance) ÷ coverage)" },
+    { label: "Total", expr: "packages × price + delivery + fees + tax" },
+    { label: "Contingency", expr: "round(contingency % × selected known cost base)" },
+    { label: "Planned total", expr: "total + labor amount + contingency" },
+    { label: "Remaining", expr: "budget − planned total (negative = over budget)" },
+    { label: "Change", expr: "total − baseline total" },
+  ]}
+  example={{
+    title: "Budget $600; 220 ft² planned, 20 ft² packages, $25 delivery, no tax",
+    steps: [
+      "Scenario A at $50/package: 11 × $50 + $25 = $575 → $25 remaining.",
+      "Scenario B at $55/package: 11 × $55 + $25 = $630 → over by $30.",
+      "B costs $55 more than the baseline A.",
+      "Add 10% contingency to A: $575 + $57.50 = $632.50 → over by $32.50.",
+      "A budget of zero is valid; a missing price blocks the status.",
+    ],
+  }}
+  assumptions={ASSUMPTIONS}
+  limitations={[
+    "Never recommends cutting required quantity or allowance.",
+    "Compares only complete scenarios; unknown costs block a scenario’s status.",
+    "Up to five scenarios.",
+    "Labor is a single amount you enter; no regional labor rates.",
+  ]}
+>
+  <BudgetSimulator client:load />
+</ToolLayout>

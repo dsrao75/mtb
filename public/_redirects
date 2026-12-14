@@ -1,0 +1,10 @@
+# Permanent redirects (Lean V1.3: preserve or redirect old URLs).
+# The V1.2 task categories were replaced by six material categories.
+/categories/calculate/  /tools/  301
+/categories/verify/     /categories/purchasing-cost/  301
+/categories/compare/    /categories/purchasing-cost/  301
+/categories/budget/     /categories/purchasing-cost/  301
+/categories/calculate   /tools/  301
+/categories/verify      /categories/purchasing-cost/  301
+/categories/compare     /categories/purchasing-cost/  301
+/categories/budget      /categories/purchasing-cost/  301

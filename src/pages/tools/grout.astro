@@ -1,0 +1,32 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import AreaCoverageTool, { areaToolAssumptions } from '@/components/tools/AreaCoverageTool';
+import { AREA_COVERAGE_ENGINE_VERSION as V } from '@/engines/materials/areaCoverage';
+---
+<ToolLayout
+  toolId="MT-19"
+  heading={"How much grout do I need?"}
+  intro={"Turn your tiled area into bags of grout using the coverage the manufacturer gives for your tile size and joint."}
+  engineVersion={V}
+  formula={[
+    { label: "Planned", expr: "tiled area × (1 + allowance)" },
+    { label: "Bags", expr: "ceil(planned ÷ coverage per bag)" },
+  ]}
+  example={{
+    title: "180 ft², 10% allowance, 60 ft² per bag at $22",
+    steps: [
+      "Planned = 180 × 1.10 = 198 ft².",
+      "Bags = ceil(198 ÷ 60) = ceil(3.3) = 4.",
+      "Purchased coverage 240 ft²; surplus 42 ft².",
+      "Material cost 4 × $22 = $88.",
+    ],
+  }}
+  assumptions={areaToolAssumptions('grout')}
+  limitations={[
+    "Coverage must match your tile size, joint width and depth.",
+    "No densities or product yields are assumed.",
+    "No installation guidance.",
+  ]}
+>
+  <AreaCoverageTool kind="grout" client:load />
+</ToolLayout>

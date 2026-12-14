@@ -1,0 +1,37 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import PurchaseCheck, { ASSUMPTIONS } from '@/components/tools/PurchaseCheck';
+import { PURCHASE_CHECK_ENGINE_VERSION } from '@/engines/verification/purchaseCheck';
+---
+<ToolLayout
+  toolId="MT-01"
+  heading="Check my purchase"
+  intro="Enter what the job needs and what you plan to buy. See any shortage, how many packages to add, the surplus you’ll have, and the revised total — with unknown costs clearly marked."
+  engineVersion={PURCHASE_CHECK_ENGINE_VERSION}
+  formula={[
+    { label: 'Planned requirement', expr: 'R = N × (1 + allowance)' },
+    { label: 'Packages needed', expr: 'Q = ceil(R ÷ coverage per package)' },
+    { label: 'Shortage / surplus of your order', expr: 'P = intended × coverage;  shortage = max(0, R − P);  surplus = max(0, P − R)' },
+    { label: 'Additional packages', expr: 'max(0, Q − intended)' },
+    { label: 'Effective cost', expr: 'total ÷ N' },
+  ]}
+  example={{
+    title: '275 ft² floor, 10% allowance, 23 ft² boxes at $52, planning 13 boxes, $75 delivery',
+    steps: [
+      'Planned requirement R = 275 × 1.10 = 302.5 ft².',
+      '13 boxes cover 13 × 23 = 299 ft² — a shortage of 3.5 ft².',
+      'Packages needed Q = ceil(302.5 ÷ 23) = 14, so add 1 box.',
+      'Revised: 14 boxes cover 322 ft², a surplus of 19.5 ft².',
+      'Revised total = 14 × $52 + $75 = $803 (if delivery is unchanged) — $2.92 per ft² of net area.',
+    ],
+  }}
+  assumptions={ASSUMPTIONS}
+  limitations={[
+    'Does not plan layout, seams, pattern direction or offcut reuse.',
+    'Does not know local tax rules — enter the rate and what it applies to.',
+    'Status is about quantity and known costs; green never means “ready to install”.',
+    'Compatibility (batch, color, specification) is your confirmation, not something the tool can verify.',
+  ]}
+>
+  <PurchaseCheck client:load />
+</ToolLayout>

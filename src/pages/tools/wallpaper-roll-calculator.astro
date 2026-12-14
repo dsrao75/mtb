@@ -1,0 +1,35 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import WallpaperRoll, { ASSUMPTIONS } from '@/components/tools/WallpaperRoll';
+import { WALLPAPER_ENGINE_VERSION } from '@/engines/wallpaper/wallpaper';
+---
+<ToolLayout
+  toolId="MT-08"
+  heading={"Estimate wallpaper rolls"}
+  intro={"From wall sizes, roll size, trim and pattern repeat, estimate strips, cut length and rolls — and catch cuts that can never fit a roll."}
+  engineVersion={WALLPAPER_ENGINE_VERSION}
+  formula={[
+    { label: "Strips per wall", expr: "ceil(width ÷ roll width)" },
+    { label: "Cut length", expr: "H + trim (random) · ceil((H + trim) ÷ repeat) × repeat (straight)" },
+    { label: "Strips per roll", expr: "floor(roll length ÷ cut length)" },
+    { label: "Rolls", expr: "ceil(strips ÷ strips per roll), summed per cut group" },
+  ]}
+  example={{
+    title: "Wall 12 × 8 ft; roll 2 ft × 30 ft; 0.5 ft trim; straight match, 2 ft repeat",
+    steps: [
+      "Strips = ceil(12 ÷ 2) = 6.",
+      "Cut length = ceil(8.5 ÷ 2) × 2 = 10 ft.",
+      "Strips per roll = floor(30 ÷ 10) = 3.",
+      "Rolls = ceil(6 ÷ 3) = 2.",
+    ],
+  }}
+  assumptions={ASSUMPTIONS}
+  limitations={[
+    "Openings are not deducted (conservative).",
+    "Half-drop and complex matches are not modeled.",
+    "No offcut reuse between walls of different heights.",
+    "A cut longer than the roll is reported as infeasible, never as zero rolls.",
+  ]}
+>
+  <WallpaperRoll client:load />
+</ToolLayout>

@@ -1,0 +1,36 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import TrueMaterialCost, { ASSUMPTIONS } from '@/components/tools/TrueMaterialCost';
+import { TRUE_COST_ENGINE_VERSION } from '@/engines/pricing/trueCost';
+---
+<ToolLayout
+  toolId="MT-03"
+  heading={"Understand total cost"}
+  intro={"The shelf price is only part of it. Add discounts, delivery, fees and tax to see the landed cost — and what each unit of your project really costs."}
+  engineVersion={TRUE_COST_ENGINE_VERSION}
+  formula={[
+    { label: "Material subtotal", expr: "quantity × price" },
+    { label: "Discounted subtotal", expr: "subtotal − discount" },
+    { label: "Tax", expr: "round(taxable base) × rate" },
+    { label: "Total", expr: "discounted subtotal + delivery + fees + tax" },
+    { label: "Effective project cost", expr: "total ÷ net quantity" },
+  ]}
+  example={{
+    title: "14 boxes at $52, $75 delivery, 8% tax on material only, 275 ft² net",
+    steps: [
+      "Material subtotal = 14 × $52 = $728.",
+      "Tax = 8% × $728 = $58.24 (material only).",
+      "Total = $728 + $75 + $0 fees + $58.24 = $861.24.",
+      "Effective project cost = $861.24 ÷ 275 ft² = $3.13 per ft².",
+    ],
+  }}
+  assumptions={ASSUMPTIONS}
+  limitations={[
+    "Does not know your local tax rules or exemptions.",
+    "Unknown tax gives a pre-tax subtotal, not a landed cost.",
+    "Does not include labor, underlayment or tools unless you enter them as fees.",
+    "Currency is a label; amounts are never converted.",
+  ]}
+>
+  <TrueMaterialCost client:load />
+</ToolLayout>

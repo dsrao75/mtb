@@ -1,0 +1,35 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import SupplierQuotes, { ASSUMPTIONS } from '@/components/tools/SupplierQuotes';
+import { SUPPLIER_QUOTES_ENGINE_VERSION } from '@/engines/pricing/supplierQuotes';
+---
+<ToolLayout
+  toolId="MT-06"
+  heading={"Compare quotes like-for-like"}
+  intro={"Line up supplier quotes for the same specification. Units are normalized, minimums and pack multiples applied, and incomplete quotes flagged before any winner is named."}
+  engineVersion={SUPPLIER_QUOTES_ENGINE_VERSION}
+  formula={[
+    { label: "Normalized coverage", expr: "convert each quote’s coverage to the requirement unit" },
+    { label: "Units", expr: "max(minimum, ceil(R ÷ coverage)), rounded up to the order multiple" },
+    { label: "Total", expr: "units × price − discount + freight + fees + tax" },
+    { label: "Saving", expr: "next-lowest total − lowest total" },
+  ]}
+  example={{
+    title: "100 ft² required; A: 10 ft² units at $30 + $50 freight; B: 20 ft² units at $65, free freight",
+    steps: [
+      "A: 10 units × $30 + $50 = $350.",
+      "B: 5 units × $65 + $0 = $325.",
+      "Both complete and confirmed comparable, so B is lowest and saves $25.",
+      "If B’s freight were unknown, there would be no definitive winner.",
+    ],
+  }}
+  assumptions={ASSUMPTIONS}
+  limitations={[
+    "No supplier selection, scraping, request-for-quote or ordering.",
+    "Lead time and return terms are shown, not scored.",
+    "Different grades or specifications need your explicit comparability confirmation.",
+    "CSV export protects against spreadsheet formula injection.",
+  ]}
+>
+  <SupplierQuotes client:load />
+</ToolLayout>

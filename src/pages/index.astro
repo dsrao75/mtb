@@ -1,0 +1,132 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolCard from '@/components/site/ToolCard.astro';
+import ToolIcon from '@/components/site/ToolIcon.astro';
+import ToolDirectory from '@/components/site/ToolDirectory';
+import { CATEGORIES, CATEGORY_ORDER, TOOLS, categoryPath, toolById, toolPath } from '@/config/tools';
+import { GUIDES } from '@/content/guides';
+import { SITE } from '@/config/site';
+
+const popular = [
+  ['Paint', 'MT-11'], ['Concrete', 'MT-12'], ['Tile', 'MT-09'], ['Flooring', 'MT-04'], ['Drywall', 'MT-13'], ['Mulch', 'MT-14'],
+] as const;
+const buySmarter = ['MT-01', 'MT-02', 'MT-03'] as const;
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', description: SITE.description,
+};
+---
+<BaseLayout title={SITE.name} description={SITE.description} jsonLd={jsonLd}>
+  <!-- Hero: search first (Lean V1.3 homepage) -->
+  <section class="blueprint text-white">
+    <div class="container-page py-12 sm:py-16">
+      <h1 class="text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl">Make every material count.</h1>
+      <p class="mt-4 text-xl font-medium text-slate-200">Calculate. Compare. Optimize. Save.</p>
+      <div class="mt-8 max-w-2xl"><ToolDirectory compact client:load /></div>
+      <p class="mt-3 text-sm text-slate-300">{TOOLS.length} free calculators · no sign-up · your numbers stay in your browser</p>
+    </div>
+  </section>
+
+  <!-- Popular calculators -->
+  <section class="container-page pt-12">
+    <h2 class="text-2xl font-bold">Popular calculators</h2>
+    <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {popular.map(([label, id]) => {
+        const t = toolById(id);
+        return (
+          <li>
+            <a href={toolPath(t)} class="card flex min-h-[72px] items-center justify-between gap-3 p-4 no-underline hover:border-slate-300">
+              <span class="flex items-center gap-3"><ToolIcon category={t.category} size={32} /><span class="text-base font-semibold text-navy-900">{label}</span></span>
+              <span aria-hidden="true" class="text-teal-700">→</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <!-- Buy smarter -->
+  <section class="container-page pt-10 pb-4">
+    <h2 class="text-2xl font-bold">Buy smarter</h2>
+    <p class="mt-1 text-slate-600">Check an order, compare package sizes and see the full cost before you spend.</p>
+    <div class="mt-5 grid gap-4 md:grid-cols-3">
+      {buySmarter.map((id) => <ToolCard tool={toolById(id)} />)}
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="container-page py-12">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <h2 class="text-2xl font-bold">Browse by category</h2>
+      <a href="/tools/" class="inline-flex min-h-[44px] items-center font-semibold">All {TOOLS.length} calculators →</a>
+    </div>
+    <ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {CATEGORY_ORDER.map((k) => (
+        <li>
+          <a href={categoryPath(k)} class="card flex h-full items-start gap-4 p-5 no-underline hover:border-slate-300">
+            <ToolIcon category={k} />
+            <span>
+              <span class="block text-base font-semibold text-navy-900">{CATEGORIES[k].label}</span>
+              <span class="mt-1 block text-sm text-slate-600">{CATEGORIES[k].members}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Terminology: what makes results trustworthy -->
+  <section class="border-y border-slate-200 bg-white">
+    <div class="container-page grid gap-12 py-16 lg:grid-cols-[1fr_1.2fr]">
+      <div>
+        <p class="eyebrow">Clear numbers</p>
+        <h2 class="mt-2 text-3xl font-bold">Every result separates what you need from what you buy</h2>
+        <p class="mt-4 text-slate-600">Most ordering mistakes come from blending these together. MaterialToolbox keeps them apart — and never treats an unknown cost as zero.</p>
+        <a href="/guides/net-planned-purchased/" class="mt-6 inline-flex min-h-[44px] items-center font-semibold">Read the guide →</a>
+      </div>
+      <dl class="grid gap-3 sm:grid-cols-2">
+        {[
+          ['Net requirement', 'The area you will actually cover.'],
+          ['Allowance', 'Extra you plan for cuts and breakage — your choice, not measured waste.'],
+          ['Planned requirement', 'Net plus allowance: what the order should cover.'],
+          ['Whole packages', 'Rounded up to full boxes or rolls — exact fits are not rounded up.'],
+          ['Purchased coverage & surplus', 'What the packages cover, and how much is left over.'],
+          ['Known vs unknown costs', 'Delivery, fees and tax stay “unknown” until you enter them.'],
+        ].map(([t, d]) => (
+          <div class="rounded-[12px] border border-slate-200 p-4"><dt class="font-semibold text-navy-900">{t}</dt><dd class="mt-1 text-sm text-slate-600">{d}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+    <!-- Privacy band -->
+  <section class="container-page pt-16">
+    <div class="blueprint grid gap-8 rounded-[16px] p-8 text-white sm:p-12 md:grid-cols-[1.4fr_1fr] md:items-center">
+      <div>
+        <h2 class="text-2xl font-bold text-white sm:text-3xl">Your project numbers stay on your device</h2>
+        <p class="mt-3 text-slate-300">Calculations run locally. There’s no account, no ad trackers, and nothing you type is sent to a server. Saving projects is optional and stays in this browser — export a file whenever you like.</p>
+      </div>
+      <div class="flex flex-wrap gap-3 md:justify-end">
+        <a href="/legal/privacy/" class="btn border border-white/30 bg-white/10 text-white hover:bg-white/20">Privacy details</a>
+        <a href="/tools/" class="btn bg-amber-500 text-navy-950 hover:bg-amber-100">Browse calculators</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guides -->
+  <section class="container-page py-16">
+    <div class="flex items-end justify-between gap-4">
+      <div><p class="eyebrow">Guides</p><h2 class="mt-2 text-3xl font-bold">Buy with confidence</h2></div>
+      <a href="/guides/" class="inline-flex min-h-[44px] items-center font-semibold">All guides →</a>
+    </div>
+    <div class="mt-8 grid gap-4 md:grid-cols-3">
+      {GUIDES.slice(0, 3).map((g) => (
+        <a href={`/guides/${g.slug}/`} class="card flex flex-col p-6 no-underline hover:border-slate-300">
+          <p class="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">{g.readMinutes} min read</p>
+          <h3 class="mt-2 text-lg font-semibold text-navy-900">{g.title}</h3>
+          <p class="mt-2 flex-1 text-sm text-slate-600">{g.summary}</p>
+          <span class="mt-4 text-sm font-semibold text-teal-700">Read →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

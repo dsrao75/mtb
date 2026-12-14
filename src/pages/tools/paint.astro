@@ -1,0 +1,34 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import PaintCalculator, { ASSUMPTIONS } from '@/components/tools/PaintCalculator';
+import { PAINT_ENGINE_VERSION as V } from '@/engines/materials/paint';
+---
+<ToolLayout
+  toolId="MT-11"
+  heading={"How much paint do I need?"}
+  intro={"Measure your walls, deduct doors and windows, and turn coats and the coverage on the can into whole containers of paint."}
+  engineVersion={V}
+  formula={[
+    { label: "Net area", expr: "walls − openings (+ ceiling if same paint)" },
+    { label: "Paint needed", expr: "net area × coats ÷ coverage" },
+    { label: "Planned", expr: "paint needed × (1 + allowance)" },
+    { label: "Containers", expr: "ceil(planned ÷ container size)" },
+  ]}
+  example={{
+    title: "400 ft² of wall, 2 coats, 350 ft²/gal, 10% allowance, 1 gal cans at $45",
+    steps: [
+      "400 × 2 = 800 ft² of painting; 800 ÷ 350 = 2.2857 gal.",
+      "Planned = 2.2857 × 1.10 = 2.5143 gal.",
+      "Containers = ceil(2.5143 ÷ 1) = 3, covering 3 gal; surplus 0.4857 gal.",
+      "Material cost 3 × $45 = $135.",
+    ],
+  }}
+  assumptions={ASSUMPTIONS}
+  limitations={[
+    "Coverage depends on surface, texture, colour change and product.",
+    "Primer is a separate calculation.",
+    "No colour, finish or application advice.",
+  ]}
+>
+  <PaintCalculator client:load />
+</ToolLayout>

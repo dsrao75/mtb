@@ -1,0 +1,34 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import AreaCoverageTool, { areaToolAssumptions } from '@/components/tools/AreaCoverageTool';
+import { AREA_COVERAGE_ENGINE_VERSION as V } from '@/engines/materials/areaCoverage';
+---
+<ToolLayout
+  toolId="MT-13"
+  heading={"How many drywall sheets do I need?"}
+  intro={"Turn wall and ceiling area, less doors and windows, into whole sheets of drywall for the sheet size you buy."}
+  engineVersion={V}
+  formula={[
+    { label: "Net area", expr: "walls + ceiling − openings" },
+    { label: "Planned", expr: "net area × (1 + allowance)" },
+    { label: "Sheet area", expr: "sheet length × sheet width" },
+    { label: "Sheets", expr: "ceil(planned ÷ sheet area)" },
+  ]}
+  example={{
+    title: "320 ft² net, 10% allowance, 4 × 8 ft sheets at $15",
+    steps: [
+      "Planned = 320 × 1.10 = 352 ft².",
+      "Sheet area = 4 × 8 = 32 ft².",
+      "Sheets = ceil(352 ÷ 32) = 11; surplus 0 ft².",
+      "Material cost 11 × $15 = $165.",
+    ],
+  }}
+  assumptions={areaToolAssumptions('drywall')}
+  limitations={[
+    "Area-based estimate only; layout, seams, orientation and offcuts may increase the count.",
+    "Calculate different board types separately.",
+    "No fastening, finishing or code guidance.",
+  ]}
+>
+  <AreaCoverageTool kind="drywall" client:load />
+</ToolLayout>

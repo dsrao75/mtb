@@ -1,0 +1,34 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import OverbuyShortage, { ASSUMPTIONS } from '@/components/tools/OverbuyShortage';
+import { OVERBUY_ENGINE_VERSION } from '@/engines/verification/overbuyShortage';
+---
+<ToolLayout
+  toolId="MT-05"
+  heading={"Verify coverage"}
+  intro={"Already bought — or delivered? Compare what you have against the net and planned requirement, and see whether you are short or holding surplus."}
+  engineVersion={OVERBUY_ENGINE_VERSION}
+  formula={[
+    { label: "Planned requirement", expr: "R = N × (1 + allowance)" },
+    { label: "Shortage vs net / plan", expr: "max(0, N − P)   /   max(0, R − P)" },
+    { label: "Excess beyond net / plan", expr: "max(0, P − N)   /   max(0, P − R)" },
+    { label: "Extra packages", expr: "ceil(shortage vs plan ÷ coverage)" },
+  ]}
+  example={{
+    title: "Net 100 ft², 10% allowance, 105 ft² purchased",
+    steps: [
+      "Planned requirement R = 110 ft²; planned allowance 10 ft².",
+      "Shortage vs net = 0; shortage vs plan = 5 ft².",
+      "Excess beyond net = 5 ft² (allowance available for cuts); excess beyond plan = 0.",
+      "With 120 ft² purchased instead, planned surplus would be 10 ft².",
+    ],
+  }}
+  assumptions={ASSUMPTIONS}
+  limitations={[
+    "Allowance is planned, not measured waste; the tool never infers installation waste.",
+    "Extra packages are shown only when coverage per package is known.",
+    "Counts what you enter — check deliveries for damaged or wrong items.",
+  ]}
+>
+  <OverbuyShortage client:load />
+</ToolLayout>

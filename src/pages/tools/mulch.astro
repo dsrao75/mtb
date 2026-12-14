@@ -1,0 +1,34 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import VolumeTool, { volumeToolAssumptions } from '@/components/tools/VolumeTool';
+import { VOLUME_ENGINE_VERSION as V } from '@/engines/materials/volume';
+---
+<ToolLayout
+  toolId="MT-14"
+  heading={"How much mulch do I need?"}
+  intro={"Turn the area of your beds and the depth you want into cubic feet and cubic yards of mulch, and the bags or bulk order to buy."}
+  engineVersion={V}
+  formula={[
+    { label: "Volume", expr: "area × depth" },
+    { label: "Planned", expr: "volume × (1 + allowance)" },
+    { label: "Bags", expr: "ceil(planned ÷ bag volume)" },
+    { label: "Bulk", expr: "planned, rounded up only to your order increment" },
+  ]}
+  example={{
+    title: "120 ft² of beds, 3 in deep, no allowance, 2 ft³ bags at $4.50",
+    steps: [
+      "Volume = 120 × 3/12 = 30 ft³ (1.1111 yd³).",
+      "Planned = 30 ft³ with no allowance.",
+      "Bags = ceil(30 ÷ 2) = 15.",
+      "Material cost 15 × $4.50 = $67.50.",
+    ],
+  }}
+  assumptions={volumeToolAssumptions('mulch')}
+  limitations={[
+    "Settling and compaction are not modelled.",
+    "No density is assumed.",
+    "Bag and bulk sizes come from your supplier.",
+  ]}
+>
+  <VolumeTool kind="mulch" client:load />
+</ToolLayout>

@@ -1,0 +1,34 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import ReturnSurplus, { ASSUMPTIONS } from '@/components/tools/ReturnSurplus';
+import { RETURNS_ENGINE_VERSION } from '@/engines/returns/returnSurplus';
+---
+<ToolLayout
+  toolId="MT-10"
+  heading={"Estimate a refund for surplus"}
+  intro={"Left with unopened boxes? Estimate what you’d get back after restocking fees and shipping — and how much coverage you keep for future repairs."}
+  engineVersion={RETURNS_ENGINE_VERSION}
+  formula={[
+    { label: "Gross refund", expr: "packages returned × price paid" },
+    { label: "Restocking fee", expr: "gross × fee %" },
+    { label: "Net refund", expr: "gross − fee − return shipping" },
+    { label: "Coverage kept", expr: "packages kept × coverage" },
+  ]}
+  example={{
+    title: "5 unopened boxes, return 3 at $50, 10% restocking fee, $20 shipping",
+    steps: [
+      "Gross refund = 3 × $50 = $150.",
+      "Restocking fee = 10% × $150 = $15.",
+      "Net refund = $150 − $15 − $20 = $115.",
+      "2 boxes are kept if you keep everything you don’t return.",
+    ],
+  }}
+  assumptions={ASSUMPTIONS}
+  limitations={[
+    "Retailer acceptance is never guaranteed.",
+    "Unknown fees or an unchecked policy make the result an estimate only.",
+    "Returning 6 of 5 boxes, or keeping and returning more than you have, is rejected.",
+  ]}
+>
+  <ReturnSurplus client:load />
+</ToolLayout>

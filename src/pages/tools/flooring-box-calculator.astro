@@ -1,0 +1,36 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import FlooringBox, { ASSUMPTIONS } from '@/components/tools/FlooringBox';
+import { FLOORING_ENGINE_VERSION } from '@/engines/quantity/flooring';
+---
+<ToolLayout
+  toolId="MT-04"
+  heading={"How many boxes of flooring?"}
+  intro={"Measure each room, subtract anything you won’t cover, add your allowance and get whole boxes — with the surplus and cost shown separately."}
+  engineVersion={FLOORING_ENGINE_VERSION}
+  formula={[
+    { label: "Room area", expr: "length × width − exclusions" },
+    { label: "Net area", expr: "N = sum of room areas" },
+    { label: "Planned requirement", expr: "R = N × (1 + allowance)" },
+    { label: "Boxes", expr: "Q = ceil(R ÷ coverage per box)" },
+    { label: "Surplus", expr: "Q × coverage − R" },
+  ]}
+  example={{
+    title: "Rooms 12 × 10 ft and 10 × 8 ft, 10% allowance, 20 ft² boxes at $50",
+    steps: [
+      "Net area N = 120 + 80 = 200 ft².",
+      "Planned requirement R = 200 × 1.10 = 220 ft².",
+      "Boxes = 220 ÷ 20 = exactly 11 — an exact fit is not rounded up.",
+      "Purchased coverage 220 ft², surplus 0 ft², cost 11 × $50 = $550.",
+    ],
+  }}
+  assumptions={ASSUMPTIONS}
+  limitations={[
+    "Rectangles only: split L-shaped rooms into rectangles.",
+    "No layout, seam, direction or offcut planning.",
+    "Exclusions must not overlap; the tool cannot see their positions.",
+    "Rooms with different products belong in separate calculations.",
+  ]}
+>
+  <FlooringBox client:load />
+</ToolLayout>

@@ -1,0 +1,35 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import TileQuantity, { ASSUMPTIONS } from '@/components/tools/TileQuantity';
+import { TILE_ENGINE_VERSION } from '@/engines/quantity/tile';
+---
+<ToolLayout
+  toolId="MT-09"
+  heading={"Estimate boxes of tile"}
+  intro={"Turn your floor or wall area into whole boxes of tile using the coverage on the box — or an approximate figure from tile size when that’s all you have."}
+  engineVersion={TILE_ENGINE_VERSION}
+  formula={[
+    { label: "Planned requirement", expr: "R = N × (1 + allowance)" },
+    { label: "Coverage per box", expr: "manufacturer figure, or ≈ length × width × tiles per box" },
+    { label: "Boxes", expr: "Q = ceil(R ÷ coverage)" },
+    { label: "Surplus", expr: "Q × coverage − R" },
+  ]}
+  example={{
+    title: "180 ft², 10% allowance, 8 ft² per box at $48",
+    steps: [
+      "Planned requirement R = 180 × 1.10 = 198 ft².",
+      "Boxes = ceil(198 ÷ 8) = 25.",
+      "Purchased coverage 200 ft², surplus 2 ft².",
+      "Material cost 25 × $48 = $1,200.",
+    ],
+  }}
+  assumptions={ASSUMPTIONS}
+  limitations={[
+    "No grout-adjusted layout, cut or pattern optimization.",
+    "Face-area coverage ignores grout joints and is approximate.",
+    "You choose breakage allowance and confirm batch consistency.",
+    "No installation guarantee.",
+  ]}
+>
+  <TileQuantity client:load />
+</ToolLayout>

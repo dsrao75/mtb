@@ -1,0 +1,8 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import ProjectsManager from '@/components/site/ProjectsManager';
+---
+<PageLayout title="My projects" description="Projects saved in this browser. Open, delete, export or import — nothing is stored on a server." noindex>
+  <p>Projects you save are stored only in this browser. Clearing browser data, private windows or storage limits can remove them, so export a backup of anything important.</p>
+  <div class="not-prose mt-6"><ProjectsManager client:load /></div>
+</PageLayout>

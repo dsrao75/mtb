@@ -1,0 +1,34 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import VolumeTool, { volumeToolAssumptions } from '@/components/tools/VolumeTool';
+import { VOLUME_ENGINE_VERSION as V } from '@/engines/materials/volume';
+---
+<ToolLayout
+  toolId="MT-15"
+  heading={"How much gravel do I need?"}
+  intro={"Work out gravel volume from area and depth. Add your supplier’s bulk density to see the weight, then round to bags or a bulk order."}
+  engineVersion={V}
+  formula={[
+    { label: "Volume", expr: "area × depth" },
+    { label: "Planned", expr: "volume × (1 + allowance)" },
+    { label: "Weight", expr: "planned volume × bulk density (yours, not assumed)" },
+    { label: "Packages", expr: "ceil(planned ÷ bag or increment), in matching units" },
+  ]}
+  example={{
+    title: "100 ft², 3 in deep, density 100 lb/ft³, bulk by the ton at $45",
+    steps: [
+      "Volume = 100 × 3/12 = 25 ft³ (0.9259 yd³).",
+      "Weight = 25 × 100 = 2,500 lb = 1.25 tons.",
+      "No order increment entered, so the order is the exact 1.25 tons.",
+      "Material cost 1.25 × $45 = $56.25.",
+    ],
+  }}
+  assumptions={volumeToolAssumptions('gravel')}
+  limitations={[
+    "No density, compaction or settling is assumed.",
+    "No base, drainage or load-bearing advice.",
+    "Confirm density and minimum orders with the supplier.",
+  ]}
+>
+  <VolumeTool kind="gravel" client:load />
+</ToolLayout>

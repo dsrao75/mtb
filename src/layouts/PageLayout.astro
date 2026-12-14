@@ -1,0 +1,17 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '@/components/site/Breadcrumbs.astro';
+interface Props { title: string; description: string; updated?: string; draft?: boolean; crumbs?: { label: string; href?: string }[]; noindex?: boolean }
+const { title, description, updated, draft = false, crumbs, noindex } = Astro.props;
+---
+<BaseLayout title={title} description={description} noindex={noindex}>
+  <div class="border-b border-slate-200 bg-white">
+    <div class="container-page max-w-3xl py-8">
+      <Breadcrumbs items={crumbs ?? [{ label: 'Home', href: '/' }, { label: title }]} />
+      <h1 class="mt-4 text-3xl font-bold sm:text-4xl">{title}</h1>
+      {updated && <p class="mt-3 text-sm text-slate-500">Last updated <time datetime={updated}>{updated}</time></p>}
+      {draft && <p class="mt-3 rounded-[10px] bg-amber-50 px-4 py-2 text-sm text-amber-900"><strong>Draft</strong> — pending owner and legal review before public release.</p>}
+    </div>
+  </div>
+  <div class="container-page max-w-3xl py-8"><div class="prose-mt"><slot /></div></div>
+</BaseLayout>

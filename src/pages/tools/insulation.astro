@@ -1,0 +1,33 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import AreaCoverageTool, { areaToolAssumptions } from '@/components/tools/AreaCoverageTool';
+import { AREA_COVERAGE_ENGINE_VERSION as V } from '@/engines/materials/areaCoverage';
+---
+<ToolLayout
+  toolId="MT-17"
+  heading={"How much insulation do I need?"}
+  intro={"Turn the net area you are insulating into whole packages, using the coverage printed on the package for one compatible product."}
+  engineVersion={V}
+  formula={[
+    { label: "Net area", expr: "area − openings" },
+    { label: "Planned", expr: "net area × (1 + allowance)" },
+    { label: "Packages", expr: "ceil(planned ÷ coverage per package)" },
+  ]}
+  example={{
+    title: "200 ft², 10% allowance, 40 ft² per package at $45",
+    steps: [
+      "Planned = 200 × 1.10 = 220 ft².",
+      "Packages = ceil(220 ÷ 40) = ceil(5.5) = 6.",
+      "Purchased coverage 240 ft²; surplus 20 ft².",
+      "Material cost 6 × $45 = $270.",
+    ],
+  }}
+  assumptions={areaToolAssumptions('insulation')}
+  limitations={[
+    "Quantity only for one compatible product type.",
+    "R-value and thickness labels are for matching, not thermal performance.",
+    "No energy or building-code compliance claims.",
+  ]}
+>
+  <AreaCoverageTool kind="insulation" client:load />
+</ToolLayout>
