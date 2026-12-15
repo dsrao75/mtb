@@ -28,7 +28,7 @@ owner decision (V1.2 §21) — remove their pages/registry entries to ship P0 on
 ## Stack
 
 Astro 7 static pages · React 19 islands · TypeScript strict · Tailwind CSS 4 · Zod 4 ·
-decimal.js (MIT — record in license review) · Vitest. Node 24 LTS (`.nvmrc`); versions pinned in `package-lock.json`.
+decimal.js (MIT — record in license review) · Vitest. Node 24.13.0 LTS and npm 11.6.2, pinned in `.nvmrc` and `packageManager` (CI and Cloudflare Pages read `.nvmrc`). The minimum is Node 22.23.4 / npm 10.8.2, set by the locked Astro and sitemap packages; package versions are pinned in `package-lock.json`.
 
 ## Commands
 

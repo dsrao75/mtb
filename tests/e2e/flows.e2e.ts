@@ -93,3 +93,25 @@ test('number lists: add and remove a door on the trim calculator', async ({ page
   await page.getByRole('button', { name: 'Remove door or gap 2' }).click();
   await expect(results(page)).toContainText('47 ft');
 });
+
+test('openings: result waits for the "fit and do not overlap" confirmation; it lapses when a size changes', async ({ page }) => {
+  await page.goto('/tools/drywall/');
+  await fillExample(page);
+  await page.locator('label', { hasText: 'Measure walls' }).click();
+  await page.locator('#mt-13-rooms-0-length').fill('20');
+  await page.locator('#mt-13-rooms-0-width').fill('10');
+  await page.getByRole('button', { name: '+ Add opening' }).click();
+  await page.locator('#mt-13-rooms-0-exclusions-0-length').fill('3');
+  await page.locator('#mt-13-rooms-0-exclusions-0-width').fill('7');
+  await page.getByRole('button', { name: '+ Add opening' }).click();
+  await page.locator('#mt-13-rooms-0-exclusions-1-length').fill('4');
+  await page.locator('#mt-13-rooms-0-exclusions-1-width').fill('3');
+  await expect(results(page)).not.toContainText('Sheets to buy');
+  const confirm = page.getByRole('checkbox', { name: 'These openings sit inside the wall and do not overlap' });
+  await confirm.check();
+  await expect(results(page)).toContainText('167 ft²');
+  await page.locator('#mt-13-rooms-0-exclusions-1-width').fill('4');
+  await expect(confirm).not.toBeChecked();
+  await expect(page.getByText('A size changed.')).toBeVisible();
+  await expect(results(page)).not.toContainText('Sheets to buy');
+});

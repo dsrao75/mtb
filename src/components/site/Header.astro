@@ -16,7 +16,6 @@ const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(
       </ul>
     </nav>
     <div class="hidden items-center gap-2 md:flex">
-      <a href="/projects/" class="btn btn-ghost btn-sm">My projects</a>
       <a href="/tools/purchase-check/" class="btn btn-primary btn-sm">Check my purchase</a>
     </div>
     <details class="relative md:hidden">
@@ -26,7 +25,6 @@ const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(
           {NAV.map((n) => (
             <li><a href={n.href} aria-current={active(n.href) ? 'page' : undefined} class="flex min-h-[44px] items-center rounded-lg px-3 font-medium text-navy-900 no-underline hover:bg-slate-50">{n.label}</a></li>
           ))}
-          <li><a href="/projects/" class="flex min-h-[44px] items-center rounded-lg px-3 font-medium text-navy-900 no-underline hover:bg-slate-50">My projects</a></li>
           <li class="mt-1 border-t border-slate-100 pt-2"><a href="/tools/purchase-check/" class="btn btn-primary w-full">Check my purchase</a></li>
         </ul>
       </nav>

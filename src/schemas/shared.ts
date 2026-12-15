@@ -1,18 +1,36 @@
 import { z } from 'zod';
 import type { Issue } from '@/engines/common';
 import type { AreaInput } from '@/engines/quantity/area';
-import { AREA_OF, type UnitSystem } from '@/utils/units';
+import { AREA_BASE, AREA_OF, convertLength, type UnitSystem } from '@/utils/units';
+import type { Dec } from '@/utils/decimal';
+import { parseNumber } from '@/utils/parse';
 import { num, optNum, taxable, text, unitSystem, type ParseResult } from './fields';
 import { uid } from '@/utils/path';
 
 /* ------------------------- Form state shapes ------------------------- */
 export interface RectState { id: string; label: string; length: string; width: string }
-export interface RoomState extends RectState { exclusions: RectState[] }
+/** `confirmed` holds the geometry key the user confirmed; it no longer matches once any size changes. */
+export interface RoomState extends RectState { exclusions: RectState[]; confirmed: string }
 export interface AreaState { areaMode: 'total' | 'rooms'; totalArea: string; rooms: RoomState[]; unit: UnitSystem }
 export interface CostState { delivery: string; fees: string; taxRate: string; taxable: { material: boolean; delivery: boolean; fees: boolean } }
 
 export const newRect = (label = ''): RectState => ({ id: uid('r'), label, length: '', width: '' });
-export const newRoom = (label = ''): RoomState => ({ ...newRect(label), exclusions: [] });
+export const newRoom = (label = ''): RoomState => ({ ...newRect(label), exclusions: [], confirmed: '' });
+
+/**
+ * Key of a room's measured sizes (room and each exclusion), in whole millimetres. The
+ * "exclusions fit and do not overlap" confirmation stores this key, so it lapses when a
+ * size changes or an exclusion is added or removed, but survives a unit switch.
+ */
+function geometryKey(sizes: (Dec | null)[], unit: UnitSystem): string {
+  const len = AREA_BASE[AREA_OF[unit]];
+  return sizes.map((d) => (d ? convertLength(d, len, 'mm').toDecimalPlaces(0).toString() : '?')).join('|');
+}
+const dec = (t: string) => { const p = parseNumber(t); return p.ok ? p.value : null; };
+/** The key for a room as typed (used by the form to tick or untick the confirmation). */
+export function roomGeometryKey(room: RoomState, unit: UnitSystem): string {
+  return geometryKey([room.length, room.width, ...room.exclusions.flatMap((e) => [e.length, e.width])].map(dec), unit);
+}
 export const emptyCost = (): CostState => ({ delivery: '', fees: '', taxRate: '', taxable: { material: true, delivery: false, fees: false } });
 
 export const AREA_UNIT_PATHS = {
@@ -27,13 +45,24 @@ const rect = (what: string) => z.object({
   length: num({ label: `${what} length`, positive: true }),
   width: num({ label: `${what} width`, positive: true }),
 });
-const room = rect('Room').extend({ exclusions: z.array(rect('Exclusion')).max(20) });
+const room = rect('Room').extend({ exclusions: z.array(rect('Exclusion')).max(20), confirmed: z.string().max(400).optional() });
 
 /** Net area entered directly, or as rectangular rooms with exclusions (FR-03). */
 export const areaSchema = z
   .discriminatedUnion('areaMode', [
     z.object({ areaMode: z.literal('total'), totalArea: num({ label: 'Net area' }), unit: unitSystem }),
-    z.object({ areaMode: z.literal('rooms'), rooms: z.array(room).min(1, 'Add at least one room.').max(30), unit: unitSystem }),
+    z.object({ areaMode: z.literal('rooms'), rooms: z.array(room).min(1, 'Add at least one room.').max(30), unit: unitSystem })
+      .superRefine((s, ctx) => {
+        // Lean V1.3 p.03: exclusions must not overlap. Positions are not entered, so the user confirms it.
+        s.rooms.forEach((r, i) => {
+          if (!r.exclusions.length) return;
+          const key = geometryKey([r.length, r.width, ...r.exclusions.flatMap((e) => [e.length, e.width])], s.unit);
+          if (r.confirmed !== key) {
+            ctx.addIssue({ code: 'custom', path: ['rooms', i, 'confirmed'], params: { code: 'confirm_exclusions' },
+              message: 'Confirm that the exclusions sit inside and do not overlap each other.' });
+          }
+        });
+      }),
   ])
   .transform((s): AreaInput =>
     s.areaMode === 'total'

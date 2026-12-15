@@ -1,6 +1,6 @@
-import { useForm } from './FormContext';
+import { useForm, useField } from './FormContext';
 import { NumberField, Segmented, TextField } from './Fields';
-import { newRect, newRoom, type AreaState, type RoomState } from '@/schemas/shared';
+import { newRect, newRoom, roomGeometryKey, type AreaState, type RoomState } from '@/schemas/shared';
 import { AREA_LABEL, LENGTH_LABEL, AREA_OF } from '@/utils/units';
 
 /** Net area as one figure or as rectangular rooms with exclusions (FR-03). */
@@ -61,7 +61,7 @@ export function AreaInputs({ totalLabel = 'Net area to cover', allowRooms = true
                       <button type="button" className="btn btn-ghost btn-sm mb-1" onClick={() => f.set(`rooms.${i}.exclusions`, room.exclusions.filter((_, k) => k !== j))} aria-label={`Remove ${words.exclusion.toLowerCase()} ${j + 1} from ${room.label || `${words.item.toLowerCase()} ${i + 1}`}`}>Remove</button>
                     </div>
                   ))}
-                  <p className="text-xs text-slate-600">{words.exclusion}s must sit inside the {words.item.toLowerCase()} and not overlap each other — the tool cannot check positions.</p>
+                  <FitConfirm path={`rooms.${i}`} room={room} unit={s.unit} words={words} />
                 </div>
               )}
               <div className="mt-3 flex flex-wrap gap-2">
@@ -78,6 +78,33 @@ export function AreaInputs({ totalLabel = 'Net area to cover', allowRooms = true
           <p className="text-sm text-slate-600">{words.note}</p>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Explicit confirmation that a room's exclusions fit inside it and do not overlap (Lean V1.3 p.03).
+ * The tool cannot check positions; the tick lapses when any size changes.
+ */
+function FitConfirm({ path, room, unit, words }: { path: string; room: RoomState; unit: AreaState['unit']; words: AreaWords }) {
+  const f = useField<string>(`${path}.confirmed`);
+  const key = roomGeometryKey(room, unit);
+  const checked = !!room.confirmed && room.confirmed === key;
+  const lapsed = !!room.confirmed && !checked;
+  const item = words.item.toLowerCase();
+  const ex = words.exclusion.toLowerCase();
+  return (
+    <div className="flex items-start gap-3 rounded-lg bg-amber-50 p-2">
+      <input id={f.id} type="checkbox" checked={checked} onChange={(e) => f.onChange(e.target.checked ? key : '')}
+        className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-slate-400 accent-teal-700"
+        aria-describedby={`${f.id}-hint${f.error ? ` ${f.id}-error` : ''}`} aria-invalid={f.error ? true : undefined} />
+      <div>
+        <label htmlFor={f.id} className="cursor-pointer text-sm font-medium text-navy-900">These {ex}s sit inside the {item} and do not overlap</label>
+        <p id={`${f.id}-hint`} className="text-xs text-slate-600">
+          {lapsed ? `A size changed. Check the ${ex}s again and tick to confirm.` : `The tool cannot check positions, so it needs your confirmation before deducting them.`}
+        </p>
+        {f.error && <p id={`${f.id}-error`} className="text-sm font-medium text-red-700">{f.error}</p>}
+      </div>
     </div>
   );
 }
