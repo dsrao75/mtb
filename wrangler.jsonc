@@ -1,0 +1,14 @@
+// Cloudflare Workers static-assets deploy (no server code). `npm run build` writes dist/;
+// `wrangler deploy` uploads it. public/_headers and public/_redirects are copied into dist/
+// and applied by Cloudflare. Having this file also stops Wrangler from auto-adding the
+// Astro Cloudflare adapter, which this static site does not need.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "materialtoolbox",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
