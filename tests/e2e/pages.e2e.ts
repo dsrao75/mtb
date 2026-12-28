@@ -15,6 +15,9 @@ test.describe('every calculator page', () => {
       await expect(results(page)).not.toContainText('Enter your numbers');
       // Inputs never go into the URL (privacy).
       expect(page.url()).toBe(before);
+      // At least 400 words of guide text below the calculator (AdSense checklist).
+      const guide = page.locator('section[aria-labelledby="formula-h"], section[aria-labelledby="example-h"], section[aria-labelledby="assume-h"], section[aria-labelledby="limits-h"], section[aria-labelledby="notes-h"]');
+      expect((await guide.allInnerTexts()).join(' ').split(/\s+/).length).toBeGreaterThanOrEqual(400);
       // Related tools are linked.
       await expect(page.getByRole('heading', { name: 'Related tools' })).toBeVisible();
       expect(w.errors, 'console errors').toEqual([]);

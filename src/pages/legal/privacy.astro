@@ -2,9 +2,9 @@
 import PageLayout from '@/layouts/PageLayout.astro';
 import { SITE } from '@/config/site';
 ---
-<PageLayout title="Privacy policy" description="How MaterialToolbox handles your data: calculations run in your browser and nothing you type is sent to a server." updated={SITE.legalUpdated} draft crumbs={[{ label: 'Home', href: '/' }, { label: 'Legal' }, { label: 'Privacy' }]}>
+<PageLayout title="Privacy policy" description="How MaterialToolbox handles your data: calculations run in your browser and nothing you type is sent to a server." updated="2026-12-27" draft crumbs={[{ label: 'Home', href: '/' }, { label: 'Legal' }, { label: 'Privacy' }]}>
   <h2>The short version</h2>
-  <p>MaterialToolbox calculators run entirely in your web browser. The measurements, prices and project names you type are not sent to us or to anyone else. There is no account, and no advertising or third-party tracking scripts.</p>
+  <p>MaterialToolbox calculators run entirely in your web browser. The measurements, prices and project names you type are not sent to us or to anyone else. There is no account. The site shows no advertising today, and it has no third-party tracking scripts.</p>
   <h2>What stays on your device</h2>
   <ul>
     <li><strong>Preferences</strong> — your unit system, currency label and whether you turned on local saving — are kept in your browser’s local storage.</li>
@@ -14,6 +14,16 @@ import { SITE } from '@/config/site';
   <h2>What we receive</h2>
   <p>Like any website, our hosting and content-delivery provider processes standard request information (such as IP address, browser type and the page requested) to deliver pages and protect the service. This never includes your calculator inputs.</p>
   <p>If we add privacy-respecting usage analytics in future, events will contain only tool identifiers and error codes — never values, inputs or project names — and this policy will be updated first.</p>
+  <h2>Advertising and cookies</h2>
+  <p>We plan to show ads from Google AdSense to help keep the calculators free. No ads are shown yet, and no advertising cookies are set by this site today. When ads start, this is what will apply:</p>
+  <ul>
+    <li>Third-party vendors, including Google, use cookies to serve ads based on your earlier visits to this website or other websites.</li>
+    <li>Google’s use of advertising cookies lets Google and its partners serve ads to you based on your visits to this site and other sites on the internet.</li>
+    <li>Third parties may place and read cookies in your browser, or use web beacons or IP addresses to collect information, as a result of ads being shown here.</li>
+    <li>You can turn off personalized advertising in <a href="https://adssettings.google.com/">Google’s Ads Settings</a>. You can also opt out of some other vendors’ use of cookies for personalized advertising at <a href="https://www.aboutads.info/">aboutads.info</a>.</li>
+    <li>Where the law requires consent, such as in the European Economic Area, the United Kingdom and Switzerland, you will be asked before advertising cookies are used.</li>
+  </ul>
+  <p>Google explains <a href="https://policies.google.com/technologies/partner-sites">how it uses information from sites that use its services</a>. We will not give advertisers the measurements, prices or project names you type.</p>
   <h2>Files you export</h2>
   <p>CSV, PDF and project files you export are created in your browser and saved wherever you choose. Imported project files are read as data only and validated before use.</p>
   <h2>Contact</h2>

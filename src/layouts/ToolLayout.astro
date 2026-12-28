@@ -4,6 +4,8 @@ import Breadcrumbs from '@/components/site/Breadcrumbs.astro';
 import ToolCard from '@/components/site/ToolCard.astro';
 import { CATEGORIES, categoryPath, toolById, toolPath, type ToolId } from '@/config/tools';
 import { SITE } from '@/config/site';
+import { TOOL_NOTES } from '@/content/tool-notes';
+import { GUIDES } from '@/content/guides';
 
 interface Props {
   toolId: ToolId;
@@ -19,6 +21,8 @@ interface Props {
 const { toolId, heading, intro, formula, example, assumptions, limitations, engineVersion } = Astro.props;
 const tool = toolById(toolId);
 const cat = CATEGORIES[tool.category];
+const notes = TOOL_NOTES[toolId];
+const guide = GUIDES.find((g) => g.slug === notes.guide)!;
 const url = new URL(toolPath(tool), SITE.url).href;
 const jsonLd = [
   {
@@ -98,6 +102,24 @@ const jsonLd = [
         <p class="mt-4 rounded-[10px] bg-amber-50 px-4 py-3 text-sm text-amber-900">Results are planning estimates. They are not a quotation, installation plan, or safety or building-code certification.</p>
       </section>
     </div>
+
+    <section class="mt-12 max-w-3xl" aria-labelledby="notes-h">
+      <h2 id="notes-h" class="text-2xl font-semibold">{notes.heading}</h2>
+      {notes.paragraphs.map((p) => <p class="mt-4">{p}</p>)}
+      <table class="mt-6 w-full border-collapse overflow-hidden rounded-[12px] border border-slate-200 bg-white text-[0.9375rem]">
+        <caption class="mb-2 text-left text-lg font-semibold text-navy-900">{notes.table.title}</caption>
+        <thead class="bg-navy-50 text-left text-sm">
+          <tr>{notes.table.head.map((h) => <th scope="col" class="px-4 py-2 font-semibold text-navy-900">{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {notes.table.rows.map(([k, v]) => <tr class="border-t border-slate-200 align-top"><th scope="row" class="px-4 py-2 text-left font-medium text-navy-900">{k}</th><td class="px-4 py-2">{v}</td></tr>)}
+        </tbody>
+      </table>
+      {notes.table.note && <p class="mt-2 text-sm text-slate-600">{notes.table.note}</p>}
+      <h2 class="mt-10 text-2xl font-semibold">Common questions</h2>
+      {notes.faq.map((f) => <><h3 class="mt-5 text-lg font-semibold text-navy-900">{f.q}</h3><p class="mt-1">{f.a}</p></>)}
+      <p class="mt-6">Read more: <a href={`/guides/${guide.slug}/`}>{guide.title}</a></p>
+    </section>
 
     <section class="mt-12" aria-labelledby="related-h">
       <h2 id="related-h" class="text-xl font-semibold">Related tools</h2>
