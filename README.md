@@ -3,7 +3,8 @@
 > Make every material count. Calculate. Compare. Optimize. Save.
 
 Static-first, local-first material purchasing and verification tools, built to the
-**MaterialToolbox V1.2 Development Package** (`../requirements/`). No backend, no
+**MaterialToolbox V1.2 Development Package** (`../requirements/`). No backend except
+one contact-form mail function, no
 database, no authentication, no AI API, no live supplier catalog. All calculations
 run in the browser.
 
@@ -66,7 +67,7 @@ public/_headers     Cloudflare Pages security headers
 ## Architecture in one line
 
 CDN → static HTML → React island → Zod schema validation → pure engine →
-result model → display / print / CSV / local storage. Nothing is sent to a server.
+result model → display / print / CSV / local storage. Calculator inputs are never sent to a server.
 
 See `docs/architecture/overview.md` and `docs/architecture/formulas.md`.
 
@@ -83,6 +84,9 @@ See `docs/architecture/overview.md` and `docs/architecture/formulas.md`.
 
 - Approve scope, visual identity, legal policies (privacy/terms are marked **Draft**), report format.
 - Confirm the contact address (placeholder `hello@materialtoolbox.com` in `src/config/site.ts`).
+- Contact form: `POST /api/contact` (`worker/index.ts`) is the only server code. It emails the message and stores nothing.
+  In Cloudflare, verify your inbox as an Email Routing destination, then add it to the Worker `mtb` as a **secret** named
+  `CONTACT_TO`. Until then the form tells visitors to use email instead. Never put the inbox address in this repository.
 - Provide an Open Graph image (none is referenced yet).
 - Trademark/patent review scope (see `docs/ip/`), independent formula validation, usability testing.
 - Analytics provider (stub in `src/utils/analytics.ts` sends nothing).

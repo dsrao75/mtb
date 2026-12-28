@@ -10,3 +10,6 @@ coverage/
 test-results/
 playwright-report/
 .wrangler/
+
+# Local Worker secrets
+.dev.vars*
