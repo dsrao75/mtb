@@ -1,8 +1,7 @@
 ---
 import PageLayout from '@/layouts/PageLayout.astro';
-import { SITE } from '@/config/site';
 ---
-<PageLayout title="Terms of use" description="Terms for using MaterialToolbox's free material planning calculators." updated={SITE.legalUpdated} draft crumbs={[{ label: 'Home', href: '/' }, { label: 'Legal' }, { label: 'Terms' }]}>
+<PageLayout title="Terms of use" description="Terms for using MaterialToolbox's free material planning calculators." updated="2026-12-28" crumbs={[{ label: 'Home', href: '/' }, { label: 'Legal' }, { label: 'Terms' }]}>
   <h2>Estimates, not guarantees</h2>
   <p>MaterialToolbox provides planning estimates based on the figures you enter. Results are not quotations, installation plans, or safety, structural or building-code certifications. Always confirm quantities, coverage, prices, tax and return policies with the manufacturer, supplier and installer before you buy.</p>
   <h2>Your responsibility</h2>
@@ -14,5 +13,5 @@ import { SITE } from '@/config/site';
   <h2>Availability and changes</h2>
   <p>The service is provided free and “as is”. We may change or withdraw tools. Calculation engines are versioned; printed reports show the engine version used.</p>
   <h2>Limitation of liability</h2>
-  <p>To the extent permitted by law, MaterialToolbox is not liable for losses arising from use of the estimates. Final wording is subject to legal review.</p>
+  <p>To the extent permitted by law, MaterialToolbox is not liable for losses arising from use of the estimates.</p>
 </PageLayout>

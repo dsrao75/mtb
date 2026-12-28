@@ -82,7 +82,7 @@ See `docs/architecture/overview.md` and `docs/architecture/formulas.md`.
 
 ## Owner decisions still open (V1.2 §21)
 
-- Approve scope, visual identity, legal policies (privacy/terms are marked **Draft**), report format.
+- Approve scope, visual identity, report format. Privacy and terms: owner approved 28 Dec 2026.
 - Confirm the contact address (placeholder `hello@materialtoolbox.com` in `src/config/site.ts`).
 - Contact form: `POST /api/contact` (`worker/index.ts`) is the only server code. It emails the message and stores nothing.
   In Cloudflare, verify your inbox as an Email Routing destination, then add it to the Worker `mtb` as a **secret** named
