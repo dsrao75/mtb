@@ -36,7 +36,7 @@ const jsonLd = {
           <li>
             <a href={toolPath(t)} class="card flex min-h-[72px] items-center justify-between gap-3 p-4 no-underline hover:border-slate-300">
               <span class="flex items-center gap-3"><ToolIcon category={t.category} size={32} /><span class="text-base font-semibold text-navy-900">{label}</span></span>
-              <span aria-hidden="true" class="text-teal-700">→</span>
+              <span aria-hidden="true" class="text-teal-700 max-[399px]:hidden">→</span>
             </a>
           </li>
         );
