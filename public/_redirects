@@ -8,3 +8,5 @@
 /categories/verify      /categories/purchasing-cost/  301
 /categories/compare     /categories/purchasing-cost/  301
 /categories/budget      /categories/purchasing-cost/  301
+# The address people and tools usually try first.
+/sitemap.xml            /sitemap-index.xml  301
