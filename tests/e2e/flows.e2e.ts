@@ -69,6 +69,7 @@ test('units: switching gravel to metric converts values and keeps the cost', asy
   await page.goto('/tools/gravel/');
   await fillExample(page);
   await expect(results(page)).toContainText('$56.25');
+  await page.locator('summary', { hasText: 'Change units or currency' }).click();
   await page.locator('#mt-15-system').selectOption('metric');
   await expect(page.locator('#mt-15-area')).toHaveValue('9.290304');
   await expect(results(page)).toContainText('1,133.9809 kg');

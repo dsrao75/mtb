@@ -16,8 +16,8 @@ import { parseNumber, toInputString } from '@/utils/parse';
 
 type State = AreaState & { ceiling: string; coats: string; coverage: string; allowance: string; liquid: LiquidUnit; container: string; price: string; currency: CurrencyCode };
 
-const initial = (): State => ({ areaMode: 'total', totalArea: '', rooms: [newRoom()], unit: 'ft', ceiling: '', coats: '2', coverage: '', allowance: '10', liquid: 'gal', container: '1', price: '', currency: 'USD' });
-const example = (): State => ({ ...initial(), totalArea: '400', coats: '2', coverage: '350', allowance: '10', container: '1', price: '45' });
+const initial = (): State => ({ areaMode: 'rooms', totalArea: '', rooms: [newRoom()], unit: 'ft', ceiling: '', coats: '2', coverage: '', allowance: '10', liquid: 'gal', container: '1', price: '', currency: 'USD' });
+const example = (): State => ({ ...initial(), areaMode: 'total', totalArea: '400', coats: '2', coverage: '350', allowance: '10', container: '1', price: '45' });
 
 const schema = z.object({
   ceiling: optNum({ label: 'Ceiling area' }),

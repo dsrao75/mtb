@@ -38,6 +38,8 @@ const UNIT_OPTIONS: { value: UnitSystem; label: string }[] = [
   { value: 'yd', label: 'Yards · yd²' },
 ];
 
+const SYSTEM_LABEL: Record<MeasureSystem, string> = { imperial: 'Imperial · ft, in, lb', metric: 'Metric · m, cm, kg' };
+
 export function ToolShell<S extends object>(p: Props<S>) {
   const { form } = p;
   const meta = toolById(p.toolId);
@@ -129,26 +131,72 @@ export function ToolShell<S extends object>(p: Props<S>) {
   };
 
   const hasVisibleErrors = visible.length > 0;
-  const currency = (form.state as { currency?: CurrencyCode }).currency;
+  const st = form.state as { currency?: CurrencyCode; unit?: string; system?: MeasureSystem; lenUnit?: string };
+  const currency = st.currency;
+  const settings = [
+    p.unitSystem && UNIT_OPTIONS.find((o) => o.value === st.unit)?.label,
+    p.measureSystem && SYSTEM_LABEL[st.system ?? 'imperial'],
+    p.controls && st.lenUnit && `Lengths in ${st.lenUnit}`,
+    p.currency && currency && `${currency} (${CURRENCIES[currency].symbol})`,
+  ].filter(Boolean).join('  ·  ');
+
+  // Phones stack the results under the form, so offer the answer while it is off screen.
+  const resultsRef = useRef<HTMLElement>(null);
+  const resetRef = useRef<HTMLButtonElement>(null);
+  const [resultsSeen, setResultsSeen] = useState(true);
+  useEffect(() => {
+    const el = resultsRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    // Counts as seen once the first result card is on screen, not just the heading.
+    const io = new IntersectionObserver(([e]) => setResultsSeen(!!e?.isIntersecting), { rootMargin: '-64px 0px -160px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const goToResults = () => {
+    const h = document.getElementById('results-heading');
+    h?.focus({ preventScroll: true });
+    resultsRef.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const onSubmit = () => {
+    form.setRevealAll(true);
+    const first = p.issues[0];
+    if (first) {
+      const field = document.getElementById(idFor(first.path));
+      if (field) { field.focus({ preventScroll: true }); field.scrollIntoView({ block: 'center' }); } else goToResults();
+    } else if (window.matchMedia('(max-width: 1023px)').matches) goToResults();
+  };
 
   return (
     <FormProvider value={api}>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:gap-8">
         {/* ------------------------------ Inputs ------------------------------ */}
-        <form className="no-print card self-start p-4 sm:p-6" noValidate onSubmit={(e) => { e.preventDefault(); form.setRevealAll(true); }} aria-labelledby="inputs-heading">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <form className="no-print card self-start p-4 sm:p-6" noValidate onSubmit={(e) => { e.preventDefault(); onSubmit(); }} aria-labelledby="inputs-heading">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 id="inputs-heading" className="text-lg font-semibold">Your numbers</h2>
             <div className="flex gap-2">
               <button type="button" className="btn btn-ghost btn-sm" onClick={form.fillExample}>Fill example</button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => { form.reset(); flash('green', 'Form reset.'); }}>Reset</button>
+              <button type="button" className="btn btn-ghost btn-sm" ref={resetRef} onClick={form.reset}>Reset</button>
             </div>
+          </div>
+          <div aria-live="polite">
+            {form.undo && (
+              <div className="mb-3 flex items-center justify-between gap-3 rounded-[10px] bg-navy-50 py-1 pl-3 pr-1 text-sm text-navy-900">
+                <span>{form.undo === 'reset' ? 'Your numbers were cleared.' : 'The example replaced your numbers.'}</span>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => { form.undoLast(); resetRef.current?.focus(); }}>Undo</button>
+              </div>
+            )}
           </div>
 
           {form.loadedFrom && <div className="mb-4"><Notice>Linked to project <strong>{form.loadedFrom.projectName}</strong>. Results are always recalculated from the inputs.</Notice></div>}
           {form.loadError && <div className="mb-4"><Notice level="amber">{form.loadError}</Notice></div>}
 
           {(p.unitSystem || p.measureSystem || p.currency || p.controls) && (
-            <div className="mb-6 grid gap-4 rounded-[10px] bg-slate-50 p-3 sm:grid-cols-2">
+            <details className="group mb-5 rounded-[10px] bg-slate-50">
+              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-sm text-slate-700 [&::-webkit-details-marker]:hidden">
+                <span>{settings}</span>
+                <span className="shrink-0 font-semibold text-teal-700">Change<span className="sr-only"> units or currency</span> <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-180">▾</span></span>
+              </summary>
+              <div className="grid gap-4 px-3 pb-3 pt-1 sm:grid-cols-2">
               {p.unitSystem && (
                 <div>
                   <label htmlFor={idFor('unit')} className="mb-1 block text-sm font-medium text-navy-900">Units</label>
@@ -178,7 +226,8 @@ export function ToolShell<S extends object>(p: Props<S>) {
                 </div>
               )}
               {p.controls}
-            </div>
+              </div>
+            </details>
           )}
 
           <div className="space-y-6">{p.children}</div>
@@ -186,9 +235,9 @@ export function ToolShell<S extends object>(p: Props<S>) {
         </form>
 
         {/* ------------------------------ Results ----------------------------- */}
-        <section aria-labelledby="results-heading" className="no-print space-y-4 lg:sticky lg:top-20 lg:self-start">
+        <section ref={resultsRef} aria-labelledby="results-heading" className="no-print scroll-mt-20 space-y-4 lg:sticky lg:top-20 lg:self-start">
           <div className="flex items-baseline justify-between">
-            <h2 id="results-heading" className="text-lg font-semibold">Results</h2>
+            <h2 id="results-heading" tabIndex={-1} className="text-lg font-semibold outline-none">Results</h2>
             <span className="text-xs text-slate-500">Calculated in your browser</span>
           </div>
           {hasVisibleErrors && <ErrorSummary issues={visible} idFor={idFor} />}
@@ -221,6 +270,12 @@ export function ToolShell<S extends object>(p: Props<S>) {
         </section>
       </div>
 
+      {p.result && p.announcement && !hasVisibleErrors && !resultsSeen && (
+        <div className="no-print fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-navy-700 bg-navy-900 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-white lg:hidden" data-answer-bar>
+          <p className="line-clamp-2 text-sm font-semibold">{p.announcement}</p>
+          <button type="button" className="btn btn-ghost btn-sm min-h-[44px] shrink-0" onClick={goToResults}>See details</button>
+        </div>
+      )}
       <div className="sr-only" aria-live="polite" aria-atomic="true">{spoken}</div>
       {p.report && <PrintReport report={p.report} meta={reportMeta} />}
     </FormProvider>

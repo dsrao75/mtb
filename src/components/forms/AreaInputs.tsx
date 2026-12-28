@@ -45,10 +45,10 @@ export function AreaInputs({ totalLabel = 'Net area to cover', allowRooms = true
           {s.rooms.map((room, i) => (
             <fieldset key={room.id} className="rounded-[10px] border border-slate-200 p-3 sm:p-4">
               <legend className="px-1 text-sm font-semibold text-navy-900">{room.label || `${words.item} ${i + 1}`}</legend>
-              <div className="grid gap-3 sm:grid-cols-[1.3fr_1fr_1fr]">
-                <TextField path={`rooms.${i}.label`} label="Name" placeholder={`${words.item} ${i + 1}`} maxLength={60} />
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_1.3fr]">
                 <NumberField path={`rooms.${i}.length`} label="Length" unit={len} />
                 <NumberField path={`rooms.${i}.width`} label={words.second} unit={len} />
+                <TextField className="col-span-2 sm:col-span-1" path={`rooms.${i}.label`} label="Name (optional)" placeholder={`${words.item} ${i + 1}`} maxLength={60} />
               </div>
               {room.exclusions.length > 0 && (
                 <div className="mt-3 space-y-2 border-l-2 border-amber-500 pl-3">

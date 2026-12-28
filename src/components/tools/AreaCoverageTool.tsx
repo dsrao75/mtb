@@ -82,9 +82,9 @@ type State = AreaState & { ceiling: string; coverage: string; sheetLength: strin
 
 export default function AreaCoverageTool({ kind }: { kind: AreaToolKind }) {
   const c = AREA_TOOLS[kind];
-  const initial = (): State => ({ areaMode: 'total', totalArea: '', rooms: [newRoom()], unit: 'ft', ceiling: '', coverage: '', sheetLength: '', sheetWidth: '', allowance: '10', productLabel: '', price: '', currency: 'USD' });
+  const initial = (): State => ({ areaMode: c.walls ? 'rooms' : 'total', totalArea: '', rooms: [newRoom()], unit: 'ft', ceiling: '', coverage: '', sheetLength: '', sheetWidth: '', allowance: '10', productLabel: '', price: '', currency: 'USD' });
   const example = (): State => ({
-    ...initial(), totalArea: c.example.area, allowance: c.example.allowance, coverage: c.example.coverage ?? '',
+    ...initial(), areaMode: 'total', totalArea: c.example.area, allowance: c.example.allowance, coverage: c.example.coverage ?? '',
     sheetLength: c.example.sheet?.[0] ?? '', sheetWidth: c.example.sheet?.[1] ?? '', price: c.example.price,
   });
   const form = useToolForm<State>({

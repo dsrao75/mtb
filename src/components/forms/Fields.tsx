@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useField } from './FormContext';
+import { readEntry } from '@/utils/entry';
 
 interface Base {
   path: string;
@@ -25,9 +26,25 @@ function Message({ id, error, hint }: { id: string; error?: string; hint?: React
 const describedBy = (id: string, error?: string, hint?: ReactNode) =>
   [error ? `${id}-error` : '', hint && !error ? `${id}-hint` : ''].filter(Boolean).join(' ') || undefined;
 
-/** Numeric text input: accepts decimals and fractions (FR-01); unit shown explicitly. */
+/**
+ * Numeric text input: accepts decimals, fractions (FR-01) and everyday forms such as
+ * 12'6", 400 sq ft, $45 and 10%. The form stores the plain number; the field keeps
+ * showing what was typed until the value or unit changes from elsewhere.
+ */
 export function NumberField({ path, label, hint, unit, optional, placeholder, className = '' }: Base & { unit?: string; optional?: boolean; placeholder?: string }) {
   const f = useField<string>(path);
+  const input = useRef<HTMLInputElement>(null);
+  const [typed, setTyped] = useState<{ raw: string; text: string; unit?: string; converted: boolean } | null>(null);
+  const current = typed && typed.text === f.value && typed.unit === unit ? typed : null;
+  const shown = current ? current.raw : f.value ?? '';
+  const type = (raw: string) => {
+    const entry = readEntry(raw, unit);
+    setTyped({ raw, unit, ...entry });
+    f.onChange(entry.text);
+  };
+  // Phone number pads have no foot mark, so offer it once whole feet are typed.
+  const offerInches = unit === 'ft' && /^\d{1,3}$/.test(shown.trim());
+  const note = current?.converted && !f.error ? `= ${current.text} ${unit}` : '';
   return (
     <div className={className}>
       <label htmlFor={f.id} className="mb-1 flex items-baseline justify-between gap-2 text-sm font-medium text-navy-900">
@@ -36,19 +53,28 @@ export function NumberField({ path, label, hint, unit, optional, placeholder, cl
       </label>
       <div className="relative">
         <input
+          ref={input}
           id={f.id}
           type="text"
           inputMode="decimal"
           autoComplete="off"
           spellCheck={false}
-          className={`field-input ${unit ? 'pr-14' : ''}`}
-          value={f.value ?? ''}
+          className={`field-input ${unit ? 'pr-14' : ''} ${offerInches ? 'pointer-coarse:pr-20' : ''}`}
+          value={shown}
           placeholder={placeholder}
           aria-invalid={f.error ? true : undefined}
-          aria-describedby={describedBy(f.id, f.error, hint)}
-          onChange={(e) => f.onChange(e.target.value)}
+          aria-describedby={[describedBy(f.id, f.error, hint), note ? `${f.id}-read` : ''].filter(Boolean).join(' ') || undefined}
+          onChange={(e) => type(e.target.value)}
           onBlur={f.onBlur}
         />
+        {offerInches && (
+          <button
+            type="button"
+            className="absolute inset-y-0 right-9 hidden min-w-[44px] items-center justify-center text-sm font-semibold text-teal-700 pointer-coarse:flex"
+            onPointerDown={(e) => e.preventDefault()}
+            onClick={() => { type(`${shown.trim()}' `); input.current?.focus(); }}
+          >+ in<span className="sr-only">add inches to {label.toLowerCase()}</span></button>
+        )}
         {unit && (
           <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-500" aria-hidden="true">
             {unit}
@@ -56,6 +82,7 @@ export function NumberField({ path, label, hint, unit, optional, placeholder, cl
         )}
       </div>
       {unit && <span className="sr-only"> in {unit}</span>}
+      {note && <p id={`${f.id}-read`} className="mt-1 text-sm text-slate-600">{note}</p>}
       <Message id={f.id} error={f.error} hint={hint} />
     </div>
   );

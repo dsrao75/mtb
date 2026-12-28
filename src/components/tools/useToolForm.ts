@@ -25,6 +25,15 @@ export interface ToolFormOptions<S> {
   measurePaths?: Record<string, MeasureKind>;
 }
 
+/** Entries replaced by Reset or Fill example, kept in memory until the form is edited again. */
+interface Undo<S> { action: 'reset' | 'example'; state: S; touched: Set<string>; revealAll: boolean; loadedFrom: LoadedFrom | null }
+
+/** Same entries, ignoring generated row ids. */
+const sameEntries = (a: unknown, b: unknown) => {
+  const text = (v: unknown) => JSON.stringify(v, (k, x) => (k === 'id' ? undefined : x));
+  return text(a) === text(b);
+};
+
 export interface LoadedFrom { projectId: string; projectName: string; scenarioId: string }
 
 /**
@@ -81,13 +90,17 @@ export function useToolForm<S extends object>(opts: ToolFormOptions<S>) {
   const [revealAll, setRevealAll] = useState(false);
   const [loadedFrom, setLoadedFrom] = useState<LoadedFrom | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [undo, setUndo] = useState<Undo<S> | null>(null);
   const optsRef = useRef(opts);
+  const latest = useRef({ state, touched, revealAll, loadedFrom });
+  useEffect(() => { latest.current = { state, touched, revealAll, loadedFrom }; });
 
-  const set = useCallback((path: string, value: unknown) => setState((s) => setIn(s, path, value)), []);
-  const update = useCallback((fn: (s: S) => S) => setState(fn), []);
+  const set = useCallback((path: string, value: unknown) => { setUndo(null); setState((s) => setIn(s, path, value)); }, []);
+  const update = useCallback((fn: (s: S) => S) => { setUndo(null); setState(fn); }, []);
   const touch = useCallback((path: string) => setTouched((t) => (t.has(path) ? t : new Set(t).add(path))), []);
 
   const changeUnit = useCallback((next: UnitSystem) => {
+    setUndo(null);
     setState((s) => {
       const from = (s as { unit?: UnitSystem }).unit;
       if (!from || from === next) return s;
@@ -98,6 +111,7 @@ export function useToolForm<S extends object>(opts: ToolFormOptions<S>) {
   }, []);
 
   const changeSystem = useCallback((next: MeasureSystem) => {
+    setUndo(null);
     setState((s) => {
       const from = (s as { system?: MeasureSystem }).system;
       if (!from || from === next) return s;
@@ -106,21 +120,38 @@ export function useToolForm<S extends object>(opts: ToolFormOptions<S>) {
     writePrefs({ unitSystem: next === 'metric' ? 'm' : 'ft' });
   }, []);
 
+  const blank = () => applyPrefs(optsRef.current.initial(), readPrefs(), optsRef.current.unitPaths, optsRef.current.measurePaths);
+  /** Remember the visitor's own entries before they are replaced. A blank form or the example keeps the earlier copy, so a second tap on Reset loses nothing. */
+  const keepForUndo = (action: Undo<S>['action']) => {
+    const now = latest.current;
+    if (!sameEntries(now.state, blank()) && !sameEntries(now.state, optsRef.current.example())) setUndo({ action, ...now });
+  };
+
   const reset = useCallback(() => {
-    const base = optsRef.current.initial();
-    const prefs = readPrefs();
-    setState(applyPrefs(base, prefs, optsRef.current.unitPaths, optsRef.current.measurePaths));
+    keepForUndo('reset');
+    setState(blank());
     setTouched(new Set());
     setRevealAll(false);
     setLoadedFrom(null);
   }, []);
 
+  const undoLast = useCallback(() => {
+    if (!undo) return;
+    setState(undo.state);
+    setTouched(undo.touched);
+    setRevealAll(undo.revealAll);
+    setLoadedFrom(undo.loadedFrom);
+    setUndo(null);
+  }, [undo]);
+
   const fillExample = useCallback(() => {
+    keepForUndo('example');
     setState(optsRef.current.example());
     setRevealAll(true);
   }, []);
 
   const loadInputs = useCallback((inputs: unknown) => {
+    setUndo(null);
     setState(sanitizeInputs(optsRef.current.initial(), inputs));
     setRevealAll(true);
   }, []);
@@ -148,8 +179,8 @@ export function useToolForm<S extends object>(opts: ToolFormOptions<S>) {
 
   return useMemo(() => ({
     toolId: opts.toolId, state, set, update, touch, changeUnit, changeSystem, reset, fillExample, loadInputs,
-    visibleIssues, revealAll, setRevealAll, loadedFrom, setLoadedFrom, loadError,
-  }), [opts.toolId, state, set, update, touch, changeUnit, changeSystem, reset, fillExample, loadInputs, visibleIssues, revealAll, loadedFrom, loadError]);
+    undo: undo?.action ?? null, undoLast, visibleIssues, revealAll, setRevealAll, loadedFrom, setLoadedFrom, loadError,
+  }), [opts.toolId, state, set, update, touch, changeUnit, changeSystem, reset, fillExample, loadInputs, undo, undoLast, visibleIssues, revealAll, loadedFrom, loadError]);
 }
 
 export type ToolForm<S extends object> = ReturnType<typeof useToolForm<S>>;
